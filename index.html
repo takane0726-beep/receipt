@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>レシート管理 🌸</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;background:linear-gradient(135deg,#ffe0ec 0%,#ffd1dc 100%);min-height:100vh;padding:16px;color:#4a3540;}
+h1{text-align:center;font-size:24px;margin-bottom:16px;color:#c2185b;}
+.card{background:white;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(194,24,91,0.1);}
+button{background:linear-gradient(135deg,#ec407a,#c2185b);color:white;border:none;padding:14px 20px;border-radius:12px;font-size:16px;font-weight:bold;width:100%;margin-top:8px;cursor:pointer;}
+button.secondary{background:linear-gradient(135deg,#f8bbd0,#f48fb1);}
+button.danger{background:linear-gradient(135deg,#ef5350,#c62828);}
+input,select,textarea{width:100%;padding:12px;border:2px solid #f8bbd0;border-radius:10px;font-size:16px;margin-top:6px;background:#fff5f8;}
+label{display:block;margin-top:10px;font-weight:bold;color:#880e4f;font-size:14px;}
+.preview{max-width:100%;border-radius:10px;margin-top:10px;}
+.list-item{background:#fff5f8;padding:12px;border-radius:10px;margin-bottom:8px;border-left:4px solid #ec407a;}
+.list-item .date{font-size:12px;color:#880e4f;}
+.list-item .amount{font-size:18px;font-weight:bold;color:#c2185b;}
+.list-item .store{font-size:14px;margin:4px 0;}
+.tabs{display:flex;gap:6px;margin-bottom:12px;}
+.tab{flex:1;padding:10px;background:#fce4ec;border-radius:10px;text-align:center;font-weight:bold;color:#880e4f;cursor:pointer;font-size:14px;}
+.tab.active{background:#c2185b;color:white;}
+.stat{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #fce4ec;}
+.hidden{display:none;}
+.empty{text-align:center;color:#999;padding:30px;}
+</style>
+</head>
+<body>
+<h1>🌸 レシート管理</h1>
+
+<div class="tabs">
+<div class="tab active" onclick="showTab('add')">➕ 追加</div>
+<div class="tab" onclick="showTab('list')">📋 一覧</div>
+<div class="tab" onclick="showTab('stat')">📊 集計</div>
+</div>
+
+<div id="tab-add" class="card">
+<label>📅 日付</label>
+<input type="date" id="date">
+<label>🏪 店名</label>
+<input type="text" id="store" placeholder="例：セブンイレブン">
+<label>💰 金額</label>
+<input type="number" id="amount" placeholder="例：1280">
+<label>📂 勘定科目</label>
+<select id="category">
+<option>消耗品費</option><option>旅費交通費</option><option>通信費</option>
+<option>接待交際費</option><option>広告宣伝費</option><option>車両費</option>
+<option>地代家賃</option><option>水道光熱費</option><option>外注費</option><option>雑費</option>
+</select>
+<label>📝 メモ</label>
+<textarea id="memo" rows="2" placeholder="任意"></textarea>
+<label>📷 レシート写真</label>
+<input type="file" accept="image/*" capture="environment" id="photo" onchange="preview()">
+<img id="prev" class="preview hidden">
+<button onclick="save()">💾 保存</button>
+</div>
+
+<div id="tab-list" class="card hidden">
+<div id="items"></div>
+</div>
+
+<div id="tab-stat" class="card hidden">
+<h3 style="color:#c2185b;margin-bottom:10px;">📊 集計</h3>
+<div id="stats"></div>
+<button class="secondary" onclick="exportCSV()">📤 CSVエクスポート</button>
+<button class="danger" onclick="clearAll()" style="margin-top:8px;">🗑 全データ削除</button>
+</div>
+
+<script>
+let DB=null;
+const req=indexedDB.open('receipts',1);
+req.onupgradeneeded=e=>{e.target.result.createObjectStore('r',{keyPath:'id',autoIncrement:true});};
+req.onsuccess=e=>{DB=e.target.result;render();};
+req.onerror=()=>alert('IndexedDB初期化失敗');
+
+document.getElementById('date').valueAsDate=new Date();
+let photoData=null;
+
+function preview(){
+const f=document.getElementById('photo').files[0];
+if(!f)return;
+const r=new FileReader();
+r.onload=ev=>{
+const img=new Image();
+img.onload=()=>{
+const c=document.createElement('canvas');
+const w=Math.min(1024,img.width);
+const h=img.height*(w/img.width);
+c.width=w;c.height=h;
+c.getContext('2d').drawImage(img,0,0,w,h);
+photoData=c.toDataURL('image/jpeg',0.7);
+const p=document.getElementById('prev');
+p.src=photoData;p.classList.remove('hidden');
+};
+img.src=ev.target.result;
+};
+r.readAsDataURL(f);
+}
+
+function save(){
+const d={date:document.getElementById('date').value,store:document.getElementById('store').value,amount:Number(document.getElementById('amount').value),category:document.getElementById('category').value,memo:document.getElementById('memo').value,photo:photoData,created:Date.now()};
+if(!d.date||!d.store||!d.amount){alert('日付・店名・金額は必須');return;}
+const tx=DB.transaction('r','readwrite');
+tx.objectStore('r').add(d);
+tx.oncomplete=()=>{alert('保存しました🌸');document.getElementById('store').value='';document.getElementById('amount').value='';document.getElementById('memo').value='';document.getElementById('photo').value='';document.getElementById('prev').classList.add('hidden');photoData=null;render();};
+}
+
+function render(){
+if(!DB)return;
+const tx=DB.transaction('r','readonly');
+const rq=tx.objectStore('r').getAll();
+rq.onsuccess=()=>{
+const arr=rq.result.sort((a,b)=>b.created-a.created);
+const list=document.getElementById('items');
+if(arr.length===0){list.innerHTML='<div class="empty">まだデータがありません</div>';}
+else{list.innerHTML=arr.map(x=>`<div class="list-item"><div class="date">${x.date} ・ ${x.category}</div><div class="store">${x.store}</div><div class="amount">¥${x.amount.toLocaleString()}</div>${x.memo?`<div style="font-size:12px;color:#666;">${x.memo}</div>`:''}${x.photo?`<img src="${x.photo}" class="preview">`:''}<button class="danger" style="margin-top:8px;padding:6px;font-size:12px;" onclick="del(${x.id})">削除</button></div>`).join('');}
+const cats={};let total=0;
+arr.forEach(x=>{cats[x.category]=(cats[x.category]||0)+x.amount;total+=x.amount;});
+document.getElementById('stats').innerHTML=`<div class="stat"><span>📝 件数</span><b>${arr.length}件</b></div><div class="stat"><span>💰 合計</span><b>¥${total.toLocaleString()}</b></div>`+Object.entries(cats).map(([k,v])=>`<div class="stat"><span>${k}</span><b>¥${v.toLocaleString()}</b></div>`).join('');
+};
+}
+
+function del(id){
+if(!confirm('削除しますか？'))return;
+const tx=DB.transaction('r','readwrite');
+tx.objectStore('r').delete(id);
+tx.oncomplete=render;
+}
+
+function clearAll(){
+if(!confirm('全データを削除します。よろしいですか？'))return;
+const tx=DB.transaction('r','readwrite');
+tx.objectStore('r').clear();
+tx.oncomplete=render;
+}
+
+function exportCSV(){
+const tx=DB.transaction('r','readonly');
+tx.objectStore('r').getAll().onsuccess=function(){
+const arr=this.result;
+let csv='日付,店名,金額,勘定科目,メモ\n';
+arr.forEach(x=>{csv+=`${x.date},"${x.store}",${x.amount},${x.category},"${x.memo||''}"\n`;});
+const blob=new Blob([new Uint8Array([0xEF,0xBB,0xBF]),csv],{type:'text/csv'});
+const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='receipts_'+new Date().toISOString().slice(0,10)+'.csv';
+a.click();
+};
+}
+
+function showTab(t){
+['add','list','stat'].forEach(x=>{document.getElementById('tab-'+x).classList.add('hidden');});
+document.getElementById('tab-'+t).classList.remove('hidden');
+document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+event.target.classList.add('active');
+if(t!=='add')render();
+}
+</script>
+</body>
+</html>
