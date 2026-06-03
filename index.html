@@ -6,21 +6,24 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="レシート管理">
-<title>🌸 レシート管理 v3</title>
+<title>🌸 レシート管理 v4</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
 html,body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Yu Gothic',sans-serif;background:linear-gradient(135deg,#ffe0ec 0%,#ffd1dc 100%);min-height:100vh;color:#4a3540;font-size:15px;}
-body{padding:14px 14px calc(80px + env(safe-area-inset-bottom)) 14px;}
+body{padding:14px 14px 30px 14px;}
 h1{text-align:center;font-size:22px;margin-bottom:14px;color:#c2185b;font-weight:700;}
 .card{background:white;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(194,24,91,0.12);}
-button,.btn{background:linear-gradient(135deg,#ec407a,#c2185b);color:white;border:none;padding:13px 18px;border-radius:12px;font-size:15px;font-weight:bold;width:100%;margin-top:8px;cursor:pointer;display:inline-block;text-align:center;text-decoration:none;}
+button,.btn{background:linear-gradient(135deg,#ec407a,#c2185b);color:white;border:none;padding:13px 18px;border-radius:12px;font-size:15px;font-weight:bold;width:100%;margin-top:8px;cursor:pointer;display:inline-block;text-align:center;text-decoration:none;font-family:inherit;}
 button:active,.btn:active{transform:scale(0.98);}
 button.secondary,.btn.secondary{background:linear-gradient(135deg,#f8bbd0,#f48fb1);color:#880e4f;}
 button.tertiary{background:#fce4ec;color:#880e4f;box-shadow:none;}
 button.danger{background:linear-gradient(135deg,#ef5350,#c62828);}
 button.success{background:linear-gradient(135deg,#66bb6a,#388e3c);}
-input,select,textarea{width:100%;padding:11px;border:2px solid #f8bbd0;border-radius:10px;font-size:15px;margin-top:5px;background:#fff5f8;color:#4a3540;font-family:inherit;}
+button.ocr{background:linear-gradient(135deg,#7e57c2,#5e35b1);}
+input,select,textarea{width:100%;padding:11px;border:2px solid #f8bbd0;border-radius:10px;font-size:15px;margin-top:5px;background:#fff5f8;color:#4a3540;font-family:inherit;-webkit-appearance:none;appearance:none;}
+input[type="date"]{padding:10px 11px;min-height:42px;display:block;}
 input:focus,select:focus,textarea:focus{outline:none;border-color:#ec407a;}
+select{-webkit-appearance:menulist;appearance:menulist;}
 label{display:block;margin-top:10px;font-weight:bold;color:#880e4f;font-size:13px;}
 .preview{max-width:100%;border-radius:10px;margin-top:8px;display:block;}
 .photo-list{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px;}
@@ -50,24 +53,26 @@ label{display:block;margin-top:10px;font-weight:bold;color:#880e4f;font-size:13p
 .month-header{font-weight:bold;color:#c2185b;margin:8px 0 6px 4px;display:flex;justify-content:space-between;font-size:14px;}
 .search-row{display:flex;gap:6px;margin-bottom:10px;}
 .search-row input,.search-row select{margin-top:0;}
-.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(194,24,91,0.95);color:white;padding:12px 24px;border-radius:30px;font-weight:bold;z-index:1000;box-shadow:0 4px 16px rgba(0,0,0,0.2);font-size:14px;animation:fadein 0.3s;}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:rgba(194,24,91,0.95);color:white;padding:12px 24px;border-radius:30px;font-weight:bold;z-index:1000;box-shadow:0 4px 16px rgba(0,0,0,0.2);font-size:14px;animation:fadein 0.3s;max-width:90%;text-align:center;}
 @keyframes fadein{from{opacity:0;transform:translate(-50%,10px);}to{opacity:1;transform:translate(-50%,0);}}
 .btn-row{display:flex;gap:8px;}
 .btn-row button{margin-top:0;}
 .photo-buttons{display:flex;gap:8px;margin-top:6px;}
 .photo-buttons label{flex:1;margin:0;padding:13px 8px;background:linear-gradient(135deg,#f8bbd0,#f48fb1);border-radius:10px;text-align:center;cursor:pointer;font-weight:bold;color:#880e4f;font-size:14px;}
 .photo-buttons input{display:none;}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;}
-.modal-content{background:white;border-radius:16px;padding:20px;max-width:400px;width:100%;max-height:90vh;overflow-y:auto;}
-.modal h3{color:#c2185b;margin-bottom:10px;}
 .summary-box{background:linear-gradient(135deg,#fce4ec,#fff5f8);padding:14px;border-radius:12px;margin-bottom:12px;}
 .summary-box .big{font-size:28px;font-weight:bold;color:#c2185b;}
 .summary-box .label{font-size:12px;color:#880e4f;}
-.fab{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));right:20px;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#ec407a,#c2185b);color:white;font-size:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(194,24,91,0.4);cursor:pointer;z-index:90;border:none;}
-.bottom-tabs{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom)) 8px;box-shadow:0 -2px 10px rgba(0,0,0,0.08);z-index:100;}
-.bottom-tabs .tab{padding:8px 4px;font-size:11px;}
 .zoom-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.9);display:flex;align-items:center;justify-content:center;z-index:300;padding:10px;}
 .zoom-overlay img{max-width:100%;max-height:100%;object-fit:contain;}
+.ocr-box{background:linear-gradient(135deg,#ede7f6,#f3e5f5);border:2px dashed #7e57c2;border-radius:12px;padding:12px;margin-bottom:14px;}
+.ocr-box .title{font-weight:bold;color:#5e35b1;margin-bottom:6px;font-size:14px;display:flex;align-items:center;gap:6px;}
+.ocr-box textarea{background:white;border-color:#d1c4e9;font-size:13px;min-height:80px;}
+.ocr-box .hint{font-size:11px;color:#7e57c2;margin-top:6px;line-height:1.4;}
+.candidates{margin-top:8px;}
+.candidate-row{display:flex;gap:6px;align-items:center;margin-bottom:4px;font-size:12px;}
+.candidate-row .label{flex:0 0 50px;color:#5e35b1;font-weight:bold;}
+.candidate-row button{margin:0;padding:5px 10px;font-size:11px;flex:1;text-align:left;background:white;color:#5e35b1;border:1px solid #d1c4e9;}
 </style>
 </head>
 <body>
@@ -84,6 +89,18 @@ label{display:block;margin-top:10px;font-weight:bold;color:#880e4f;font-size:13p
 <!-- === 追加タブ === -->
 <div id="tab-add" class="card">
 <input type="hidden" id="editId">
+
+<!-- 🔮 OCR貼り付けエリア -->
+<div class="ocr-box">
+<div class="title">🔮 OCR テキスト貼り付け（自動抽出）</div>
+<textarea id="ocrText" placeholder="iPhoneの写真アプリでレシートを開き&#10;文字を長押し→「テキストを選択」→コピー&#10;ここに貼り付け（長押し→ペースト）" oninput="parseOcr()"></textarea>
+<div class="hint">💡 iPhone標準OCR: 写真を開いて文字を長押し→範囲選択→コピー</div>
+<div id="ocrResult" class="candidates hidden"></div>
+<div class="btn-row" style="margin-top:8px;">
+<button class="ocr" onclick="applyOcr()" id="ocrApplyBtn" style="display:none;">✨ 抽出結果をフォームに反映</button>
+</div>
+</div>
+
 <label>📅 日付</label>
 <input type="date" id="date">
 
@@ -166,7 +183,7 @@ label{display:block;margin-top:10px;font-weight:bold;color:#880e4f;font-size:13p
 <h3 style="color:#c2185b;margin:16px 0 10px 0;">📥 インポート</h3>
 <p style="font-size:13px;color:#666;margin-bottom:8px;">JSONバックアップから復元</p>
 <label for="importFile" class="btn secondary" style="display:block;">📥 JSONファイルを選択</label>
-<input type="file" accept=".json" id="importFile" onchange="importJSON(this)" style="display:none;">
+<input type="file" accept=".json,application/json" id="importFile" onchange="importJSON(this)" style="display:none;">
 
 <h3 style="color:#c2185b;margin:16px 0 10px 0;">📈 統計情報</h3>
 <div id="dataInfo"></div>
@@ -197,49 +214,145 @@ req.onerror=e=>reject(e);
 });
 }
 
-function getAll(){
-return new Promise((resolve,reject)=>{
-const tx=DB.transaction(STORE,'readonly');
-const req=tx.objectStore(STORE).getAll();
-req.onsuccess=()=>resolve(req.result);
-req.onerror=reject;
-});
+function getAll(){return new Promise((resolve,reject)=>{const tx=DB.transaction(STORE,'readonly');const req=tx.objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result);req.onerror=reject;});}
+function getOne(id){return new Promise((resolve,reject)=>{const tx=DB.transaction(STORE,'readonly');const req=tx.objectStore(STORE).get(id);req.onsuccess=()=>resolve(req.result);req.onerror=reject;});}
+function putOne(d){return new Promise((resolve,reject)=>{const tx=DB.transaction(STORE,'readwrite');const req=tx.objectStore(STORE).put(d);req.onsuccess=()=>resolve(req.result);req.onerror=reject;});}
+function delOne(id){return new Promise((resolve,reject)=>{const tx=DB.transaction(STORE,'readwrite');const req=tx.objectStore(STORE).delete(id);req.onsuccess=resolve;req.onerror=reject;});}
+function clearStore(){return new Promise((resolve,reject)=>{const tx=DB.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=resolve;tx.onerror=reject;});}
+
+// ====== 🔮 OCR テキスト解析 ======
+let ocrCandidates={date:null,store:null,amount:null};
+
+function parseOcr(){
+const text=document.getElementById('ocrText').value;
+if(!text.trim()){
+document.getElementById('ocrResult').classList.add('hidden');
+document.getElementById('ocrApplyBtn').style.display='none';
+return;
 }
 
-function getOne(id){
-return new Promise((resolve,reject)=>{
-const tx=DB.transaction(STORE,'readonly');
-const req=tx.objectStore(STORE).get(id);
-req.onsuccess=()=>resolve(req.result);
-req.onerror=reject;
-});
+const lines=text.split(/[\r\n]+/).map(s=>s.trim()).filter(s=>s);
+
+// === 日付抽出 ===
+let dateStr=null;
+const datePatterns=[
+// 2026/06/02, 2026-6-2, 2026.6.2, 2026年6月2日
+{re:/(20\d{2})[\/\-\.年](\d{1,2})[\/\-\.月](\d{1,2})/, y:1,m:2,d:3},
+// R8.6.2, 令和8年6月2日
+{re:/(?:令和|R)\s*(\d{1,2})[年\.\-\/](\d{1,2})[月\.\-\/](\d{1,2})/, reiwa:1, m:2, d:3},
+// H31.4.30
+{re:/(?:平成|H)\s*(\d{1,2})[年\.\-\/](\d{1,2})[月\.\-\/](\d{1,2})/, heisei:1, m:2, d:3},
+// 6/2 6月2日 (年無し → 今年と推定)
+{re:/(\d{1,2})[\/\.月](\d{1,2})日?/, y:null,m:1,d:2}
+];
+
+for(const p of datePatterns){
+const m=text.match(p.re);
+if(m){
+let y,mo,da;
+if(p.reiwa){y=2018+parseInt(m[p.reiwa]);mo=parseInt(m[p.m]);da=parseInt(m[p.d]);}
+else if(p.heisei){y=1988+parseInt(m[p.heisei]);mo=parseInt(m[p.m]);da=parseInt(m[p.d]);}
+else if(p.y===null){y=new Date().getFullYear();mo=parseInt(m[p.m]);da=parseInt(m[p.d]);}
+else{y=parseInt(m[p.y]);mo=parseInt(m[p.m]);da=parseInt(m[p.d]);}
+if(y>=2020&&y<=2030&&mo>=1&&mo<=12&&da>=1&&da<=31){
+dateStr=`${y}-${String(mo).padStart(2,'0')}-${String(da).padStart(2,'0')}`;
+break;
+}
+}
 }
 
-function putOne(d){
-return new Promise((resolve,reject)=>{
-const tx=DB.transaction(STORE,'readwrite');
-const req=tx.objectStore(STORE).put(d);
-req.onsuccess=()=>resolve(req.result);
-req.onerror=reject;
-});
+// === 金額抽出 ===
+// 「合計」「お会計」「総額」「税込合計」の近くの数字を最優先、なければ最大の妥当な金額
+let amount=null;
+const totalKeywords=/(?:合\s*計|お会計|総額|税込合計|税込\s*計|総\s*合計|\bTotal\b)/i;
+const amountRe=/[¥\\￥]?\s*([0-9０-９]{1,3}(?:[,，][0-9０-９]{3})+|[0-9０-９]{2,7})\s*円?/g;
+
+function toNum(s){return parseInt(s.replace(/[,，]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)));}
+
+// 行ごとに「合計」を含む行を優先探索
+let totalAmount=null;
+for(const line of lines){
+if(totalKeywords.test(line)){
+const nums=[...line.matchAll(amountRe)].map(m=>toNum(m[1])).filter(n=>n>=10&&n<=10000000);
+if(nums.length>0){
+totalAmount=Math.max(...nums);
+break;
+}
+}
 }
 
-function delOne(id){
-return new Promise((resolve,reject)=>{
-const tx=DB.transaction(STORE,'readwrite');
-const req=tx.objectStore(STORE).delete(id);
-req.onsuccess=resolve;
-req.onerror=reject;
-});
+if(totalAmount){
+amount=totalAmount;
+}else{
+// フォールバック: 全テキストから最大金額
+const allNums=[...text.matchAll(amountRe)].map(m=>toNum(m[1])).filter(n=>n>=10&&n<=10000000);
+if(allNums.length>0){
+// あまりに大きい数字（電話番号等）を除外
+const filtered=allNums.filter(n=>n<=1000000);
+if(filtered.length>0)amount=Math.max(...filtered);
+else amount=Math.max(...allNums);
+}
 }
 
-function clearStore(){
-return new Promise((resolve,reject)=>{
-const tx=DB.transaction(STORE,'readwrite');
-tx.objectStore(STORE).clear();
-tx.oncomplete=resolve;
-tx.onerror=reject;
-});
+// === 店名抽出 ===
+// 1行目で日付や金額や電話番号でなく、文字が含まれるもの
+let store=null;
+const phoneRe=/^[\d\-\(\)\s]+$/;
+const dateLineRe=/^\d{4}[\/\-\.]/;
+const yenLineRe=/^[¥￥\\\d,]+円?$/;
+
+for(const line of lines.slice(0,8)){
+if(line.length<2||line.length>40)continue;
+if(phoneRe.test(line))continue;
+if(dateLineRe.test(line))continue;
+if(yenLineRe.test(line))continue;
+if(/^[\d\s\-\.\/]+$/.test(line))continue;
+// 漢字・カナ・英字を含むこと
+if(/[一-龥ぁ-んァ-ヶー\u30A0-\u30FFA-Za-z]/.test(line)){
+store=line.replace(/^[\*\#\=\-・\s]+/,'').replace(/[\*\#\=\-・\s]+$/,'').slice(0,40);
+break;
+}
+}
+
+ocrCandidates={date:dateStr,store:store,amount:amount};
+
+// 候補表示
+const result=document.getElementById('ocrResult');
+let html='<div style="font-size:11px;color:#5e35b1;margin-bottom:4px;font-weight:bold;">🔍 抽出された候補（タップで個別反映）</div>';
+html+=`<div class="candidate-row"><span class="label">📅 日付</span><button onclick="applyField('date')">${dateStr?dateStr:'❌ 未検出'}</button></div>`;
+html+=`<div class="candidate-row"><span class="label">🏪 店名</span><button onclick="applyField('store')">${store?escapeHtml(store):'❌ 未検出'}</button></div>`;
+html+=`<div class="candidate-row"><span class="label">💰 金額</span><button onclick="applyField('amount')">${amount?'¥'+amount.toLocaleString():'❌ 未検出'}</button></div>`;
+result.innerHTML=html;
+result.classList.remove('hidden');
+document.getElementById('ocrApplyBtn').style.display='block';
+}
+
+function applyField(f){
+if(f==='date'&&ocrCandidates.date){document.getElementById('date').value=ocrCandidates.date;toast('📅 日付を反映');}
+if(f==='store'&&ocrCandidates.store){document.getElementById('store').value=ocrCandidates.store;toast('🏪 店名を反映');}
+if(f==='amount'&&ocrCandidates.amount){document.getElementById('amount').value=ocrCandidates.amount;toast('💰 金額を反映');}
+}
+
+function applyOcr(){
+let n=0;
+if(ocrCandidates.date){document.getElementById('date').value=ocrCandidates.date;n++;}
+if(ocrCandidates.store){document.getElementById('store').value=ocrCandidates.store;n++;}
+if(ocrCandidates.amount){document.getElementById('amount').value=ocrCandidates.amount;n++;}
+// メモにOCR原文（先頭100字）を入れる
+const ocrText=document.getElementById('ocrText').value.trim();
+const memoEl=document.getElementById('memo');
+if(ocrText&&!memoEl.value){
+const firstLine=ocrText.split(/\n/)[0]||'';
+if(firstLine.length>0&&firstLine!==ocrCandidates.store){
+memoEl.value=firstLine.slice(0,30);
+}
+}
+toast(`✨ ${n}項目を反映しました`);
+// クリア
+document.getElementById('ocrText').value='';
+document.getElementById('ocrResult').classList.add('hidden');
+document.getElementById('ocrApplyBtn').style.display='none';
+ocrCandidates={date:null,store:null,amount:null};
 }
 
 // ====== 写真処理 ======
@@ -248,7 +361,6 @@ let photos=[];
 function addPhoto(input){
 const files=Array.from(input.files);
 if(files.length===0)return;
-
 files.forEach(f=>{
 const r=new FileReader();
 r.onload=ev=>{
@@ -276,26 +388,13 @@ input.value='';
 function renderPhotoList(){
 const list=document.getElementById('photoList');
 if(photos.length===0){list.innerHTML='';return;}
-list.innerHTML=photos.map((p,i)=>`
-<div class="photo-thumb">
-<img src="${p}" onclick="zoomPhoto('${i}')">
-<div class="del" onclick="removePhoto(${i})">×</div>
-</div>
-`).join('');
+list.innerHTML=photos.map((p,i)=>`<div class="photo-thumb"><img src="${p}" onclick="zoomPhoto(${i})"><div class="del" onclick="removePhoto(${i})">×</div></div>`).join('');
 }
 
-function removePhoto(i){
-photos.splice(i,1);
-renderPhotoList();
-}
+function removePhoto(i){photos.splice(i,1);renderPhotoList();}
 
 function zoomPhoto(src){
-let imgSrc;
-if(typeof src==='string' && !isNaN(parseInt(src))){
-imgSrc=photos[parseInt(src)];
-}else{
-imgSrc=src;
-}
+let imgSrc=typeof src==='number'?photos[src]:src;
 const overlay=document.createElement('div');
 overlay.className='zoom-overlay';
 overlay.innerHTML=`<img src="${imgSrc}">`;
@@ -311,37 +410,12 @@ const amount=Number(document.getElementById('amount').value);
 const category=document.getElementById('category').value;
 const memo=document.getElementById('memo').value.trim();
 const editId=document.getElementById('editId').value;
-
-if(!date||!store||!amount){
-toast('⚠️ 日付・店名・金額は必須',true);
-return;
-}
-
-const d={
-date:date,
-store:store,
-amount:amount,
-category:category,
-memo:memo,
-photos:photos.slice(),
-updated:Date.now()
-};
-if(editId){
-d.id=Number(editId);
-const old=await getOne(d.id);
-if(old)d.created=old.created;
-}else{
-d.created=Date.now();
-}
-
-try{
-await putOne(d);
-toast(editId?'✅ 更新しました':'💾 保存しました🌸');
-resetForm();
-render();
-}catch(e){
-toast('⚠️ 保存失敗:'+e.message,true);
-}
+if(!date||!store||!amount){toast('⚠️ 日付・店名・金額は必須',true);return;}
+const d={date,store,amount,category,memo,photos:photos.slice(),updated:Date.now()};
+if(editId){d.id=Number(editId);const old=await getOne(d.id);if(old)d.created=old.created;}
+else{d.created=Date.now();}
+try{await putOne(d);toast(editId?'✅ 更新しました':'💾 保存しました🌸');resetForm();render();}
+catch(e){toast('⚠️ 保存失敗:'+e.message,true);}
 }
 
 function resetForm(){
@@ -351,14 +425,17 @@ document.getElementById('amount').value='';
 document.getElementById('memo').value='';
 document.getElementById('category').value='消耗品費';
 document.getElementById('date').valueAsDate=new Date();
+document.getElementById('ocrText').value='';
+document.getElementById('ocrResult').classList.add('hidden');
+document.getElementById('ocrApplyBtn').style.display='none';
+ocrCandidates={date:null,store:null,amount:null};
 photos=[];
 renderPhotoList();
 document.getElementById('cancelBtn').style.display='none';
 }
 
 async function edit(id){
-const d=await getOne(id);
-if(!d)return;
+const d=await getOne(id);if(!d)return;
 document.getElementById('editId').value=d.id;
 document.getElementById('date').value=d.date;
 document.getElementById('store').value=d.store;
@@ -368,42 +445,28 @@ document.getElementById('memo').value=d.memo||'';
 photos=(d.photos||[]).slice();
 renderPhotoList();
 document.getElementById('cancelBtn').style.display='block';
-showTab('add');
-window.scrollTo(0,0);
+showTab('add');window.scrollTo(0,0);
 }
 
-async function del(id){
-if(!confirm('この記録を削除しますか？'))return;
-await delOne(id);
-toast('🗑 削除しました');
-render();
-}
+async function del(id){if(!confirm('この記録を削除しますか？'))return;await delOne(id);toast('🗑 削除しました');render();}
 
 // ====== 一覧描画 ======
 async function render(){
 if(!DB)return;
 const arr=(await getAll()).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
-
-// フィルタ用オプション更新
 const cats=[...new Set(arr.map(x=>x.category))].sort();
 const months=[...new Set(arr.map(x=>x.date.slice(0,7)))].sort().reverse();
-const fc=document.getElementById('filterCat');
-const fm=document.getElementById('filterMonth');
+const fc=document.getElementById('filterCat'),fm=document.getElementById('filterMonth');
 const fcv=fc.value,fmv=fm.value;
 fc.innerHTML='<option value="">すべての科目</option>'+cats.map(c=>`<option value="${c}">${c}</option>`).join('');
 fm.innerHTML='<option value="">すべての月</option>'+months.map(m=>`<option value="${m}">${m}</option>`).join('');
 fc.value=fcv;fm.value=fmv;
-
-// フィルタ適用
 const q=document.getElementById('searchText').value.trim().toLowerCase();
-const cf=fc.value;
-const mf=fm.value;
+const cf=fc.value,mf=fm.value;
 let filtered=arr;
 if(q)filtered=filtered.filter(x=>(x.store||'').toLowerCase().includes(q)||(x.memo||'').toLowerCase().includes(q));
 if(cf)filtered=filtered.filter(x=>x.category===cf);
 if(mf)filtered=filtered.filter(x=>x.date.startsWith(mf));
-
-// 月別グルーピング
 const list=document.getElementById('items');
 if(filtered.length===0){
 list.innerHTML='<div class="empty">該当する記録がありません<br>「➕ 追加」から登録できます 🌸</div>';
@@ -414,26 +477,17 @@ list.innerHTML=Object.entries(groups).map(([m,items])=>{
 const sum=items.reduce((s,x)=>s+x.amount,0);
 return `<div class="month-group">
 <div class="month-header"><span>📅 ${m}</span><span>${items.length}件 / ¥${sum.toLocaleString()}</span></div>
-${items.map(x=>`
-<div class="list-item">
+${items.map(x=>`<div class="list-item">
 <div class="row1"><span class="date">${x.date}</span><span class="cat">${x.category}</span></div>
 <div class="store">${escapeHtml(x.store)}</div>
 <div class="amount">¥${x.amount.toLocaleString()}</div>
 ${x.memo?`<div class="memo">📝 ${escapeHtml(x.memo)}</div>`:''}
 ${x.photos&&x.photos.length>0?`<div class="photo-list">${x.photos.map(p=>`<img src="${p}" style="width:60px;height:60px;object-fit:cover;border-radius:6px;" onclick="zoomPhoto(this.src)">`).join('')}</div>`:''}
-<div class="actions">
-<button class="secondary" onclick="edit(${x.id})">✏️ 編集</button>
-<button class="danger" onclick="del(${x.id})">🗑 削除</button>
-</div>
-</div>
-`).join('')}
-</div>`;
+<div class="actions"><button class="secondary" onclick="edit(${x.id})">✏️ 編集</button><button class="danger" onclick="del(${x.id})">🗑 削除</button></div>
+</div>`).join('')}</div>`;
 }).join('');
 }
-
-// 集計タブ更新
-renderStat(arr);
-renderDataInfo(arr);
+renderStat(arr);renderDataInfo(arr);
 }
 
 function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -442,34 +496,18 @@ function renderStat(arr){
 const total=arr.reduce((s,x)=>s+x.amount,0);
 document.getElementById('totalAmt').textContent='¥'+total.toLocaleString();
 document.getElementById('totalCnt').textContent=arr.length+' 件';
-
-// 月別
 const months={};
 arr.forEach(x=>{const m=x.date.slice(0,7);if(!months[m])months[m]={count:0,sum:0};months[m].count++;months[m].sum+=x.amount;});
 const monthArr=Object.entries(months).sort((a,b)=>b[0].localeCompare(a[0]));
 const maxMonth=Math.max(...monthArr.map(([,v])=>v.sum),1);
 document.getElementById('monthlyStat').innerHTML=monthArr.length===0?'<div class="empty" style="padding:10px;">データなし</div>':
-monthArr.map(([m,v])=>`
-<div class="stat">
-<span>${m}</span>
-<span><b>¥${v.sum.toLocaleString()}</b> <span style="color:#999;font-size:11px;">(${v.count}件)</span></span>
-</div>
-<div class="bar"><div class="bar-fill" style="width:${(v.sum/maxMonth*100).toFixed(0)}%"></div></div>
-`).join('');
-
-// 勘定科目別
+monthArr.map(([m,v])=>`<div class="stat"><span>${m}</span><span><b>¥${v.sum.toLocaleString()}</b> <span style="color:#999;font-size:11px;">(${v.count}件)</span></span></div><div class="bar"><div class="bar-fill" style="width:${(v.sum/maxMonth*100).toFixed(0)}%"></div></div>`).join('');
 const cats={};
 arr.forEach(x=>{cats[x.category]=(cats[x.category]||0)+x.amount;});
 const catArr=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
 const maxCat=Math.max(...catArr.map(([,v])=>v),1);
 document.getElementById('catStat').innerHTML=catArr.length===0?'<div class="empty" style="padding:10px;">データなし</div>':
-catArr.map(([k,v])=>`
-<div class="stat">
-<span>${k}</span>
-<span><b>¥${v.toLocaleString()}</b> <span style="color:#999;font-size:11px;">(${(v/total*100).toFixed(0)}%)</span></span>
-</div>
-<div class="bar"><div class="bar-fill" style="width:${(v/maxCat*100).toFixed(0)}%"></div></div>
-`).join('');
+catArr.map(([k,v])=>`<div class="stat"><span>${k}</span><span><b>¥${v.toLocaleString()}</b> <span style="color:#999;font-size:11px;">(${(v/total*100).toFixed(0)}%)</span></span></div><div class="bar"><div class="bar-fill" style="width:${(v/maxCat*100).toFixed(0)}%"></div></div>`).join('');
 }
 
 function renderDataInfo(arr){
@@ -477,40 +515,29 @@ const total=arr.reduce((s,x)=>s+x.amount,0);
 const photoCount=arr.reduce((s,x)=>s+(x.photos?x.photos.length:0),0);
 const oldest=arr.length>0?arr.reduce((a,b)=>a.date<b.date?a:b).date:'-';
 const newest=arr.length>0?arr.reduce((a,b)=>a.date>b.date?a:b).date:'-';
-document.getElementById('dataInfo').innerHTML=`
-<div class="stat"><span>📝 総レコード数</span><b>${arr.length}件</b></div>
-<div class="stat"><span>💰 合計金額</span><b>¥${total.toLocaleString()}</b></div>
-<div class="stat"><span>📷 写真総数</span><b>${photoCount}枚</b></div>
-<div class="stat"><span>📅 最古の記録</span><b>${oldest}</b></div>
-<div class="stat"><span>📅 最新の記録</span><b>${newest}</b></div>
-`;
+document.getElementById('dataInfo').innerHTML=`<div class="stat"><span>📝 総レコード数</span><b>${arr.length}件</b></div><div class="stat"><span>💰 合計金額</span><b>¥${total.toLocaleString()}</b></div><div class="stat"><span>📷 写真総数</span><b>${photoCount}枚</b></div><div class="stat"><span>📅 最古の記録</span><b>${oldest}</b></div><div class="stat"><span>📅 最新の記録</span><b>${newest}</b></div>`;
 }
 
-// ====== エクスポート ======
+// ====== エクスポート/インポート ======
 async function exportCSV(){
 const arr=(await getAll()).sort((a,b)=>a.date.localeCompare(b.date));
 if(arr.length===0){toast('⚠️ データがありません',true);return;}
 let csv='日付,店名・支払先,品目・内容,金額,勘定科目,メモ\n';
-arr.forEach(x=>{
-csv+=`${x.date},"${(x.store||'').replace(/"/g,'""')}","${(x.memo||'').replace(/"/g,'""')}",${x.amount},${x.category},"${(x.memo||'').replace(/"/g,'""')}"\n`;
-});
+arr.forEach(x=>{csv+=`${x.date},"${(x.store||'').replace(/"/g,'""')}","${(x.memo||'').replace(/"/g,'""')}",${x.amount},${x.category},"${(x.memo||'').replace(/"/g,'""')}"\n`;});
 const blob=new Blob([new Uint8Array([0xEF,0xBB,0xBF]),csv],{type:'text/csv;charset=utf-8'});
-download(blob,'receipts_'+today()+'.csv');
-toast('📤 CSV出力しました');
+download(blob,'receipts_'+today()+'.csv');toast('📤 CSV出力しました');
 }
 
 async function exportJSON(){
 const arr=await getAll();
 if(arr.length===0){toast('⚠️ データがありません',true);return;}
-const data={version:'v3',exported:new Date().toISOString(),count:arr.length,records:arr};
+const data={version:'v4',exported:new Date().toISOString(),count:arr.length,records:arr};
 const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-download(blob,'receipts_backup_'+today()+'.json');
-toast('💾 バックアップ出力');
+download(blob,'receipts_backup_'+today()+'.json');toast('💾 バックアップ出力');
 }
 
 function importJSON(input){
-const f=input.files[0];
-if(!f)return;
+const f=input.files[0];if(!f)return;
 const r=new FileReader();
 r.onload=async ev=>{
 try{
@@ -519,19 +546,11 @@ const records=d.records||d;
 if(!Array.isArray(records))throw new Error('形式不正');
 if(!confirm(`${records.length}件のレコードをインポートします。既存データに追加されます。よろしいですか？`))return;
 let ok=0;
-for(const r of records){
-delete r.id;
-await putOne(r);
-ok++;
-}
-toast(`📥 ${ok}件インポート完了`);
-render();
-}catch(e){
-toast('⚠️ インポート失敗:'+e.message,true);
-}
+for(const r of records){delete r.id;await putOne(r);ok++;}
+toast(`📥 ${ok}件インポート完了`);render();
+}catch(e){toast('⚠️ インポート失敗:'+e.message,true);}
 };
-r.readAsText(f);
-input.value='';
+r.readAsText(f);input.value='';
 }
 
 function download(blob,name){
@@ -548,12 +567,9 @@ function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 async function clearAll(){
 if(!confirm('⚠️ 全データを削除します。\n本当によろしいですか？'))return;
 if(!confirm('⚠️ 最終確認：本当に削除しますか？\n（バックアップは取りましたか？）'))return;
-await clearStore();
-toast('🗑 全データを削除しました');
-render();
+await clearStore();toast('🗑 全データを削除しました');render();
 }
 
-// ====== タブ切替 ======
 function showTab(t){
 ['add','list','stat','data'].forEach(x=>{document.getElementById('tab-'+x).classList.add('hidden');});
 document.getElementById('tab-'+t).classList.remove('hidden');
@@ -562,7 +578,6 @@ document.querySelector(`.tab[data-tab="${t}"]`).classList.add('active');
 if(t!=='add')render();
 }
 
-// ====== トースト ======
 function toast(msg,err){
 const t=document.createElement('div');
 t.className='toast';
@@ -572,15 +587,12 @@ document.body.appendChild(t);
 setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity 0.3s';setTimeout(()=>t.remove(),300);},1800);
 }
 
-// ====== 起動 ======
 (async()=>{
 try{
 await initDB();
 document.getElementById('date').valueAsDate=new Date();
 await render();
-}catch(e){
-alert('初期化失敗:'+e.message+'\n\nSafariで直接開いてください（プレビュー内では動きません）');
-}
+}catch(e){alert('初期化失敗:'+e.message+'\n\nSafariで直接開いてください');}
 })();
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
