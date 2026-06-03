@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="レシート管理">
-<title>🌸 レシート管理 v5</title>
+<title>🌸 レシート管理 v6</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
 html,body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Yu Gothic',sans-serif;background:linear-gradient(135deg,#ffe0ec 0%,#ffd1dc 100%);min-height:100vh;color:#4a3540;font-size:15px;}
@@ -73,6 +73,37 @@ label{display:block;margin-top:10px;font-weight:bold;color:#880e4f;font-size:13p
 .candidate-row{display:flex;gap:6px;align-items:center;margin-bottom:4px;font-size:12px;}
 .candidate-row .label{flex:0 0 50px;color:#5e35b1;font-weight:bold;}
 .candidate-row button{margin:0;padding:5px 10px;font-size:11px;flex:1;text-align:left;background:white;color:#5e35b1;border:1px solid #d1c4e9;}
+
+/* ====== 💻 PC対応レスポンシブ ====== */
+@media (min-width: 769px){
+body{max-width:1100px;margin:0 auto;padding:20px 20px 40px 20px;}
+h1{font-size:28px;margin-bottom:20px;}
+.tabs{max-width:700px;margin-left:auto;margin-right:auto;margin-bottom:20px;}
+.tab{padding:11px 6px;font-size:14px;}
+/* メインレイアウト：追加タブは中央寄せ */
+#tab-add{max-width:700px;margin-left:auto;margin-right:auto;}
+#tab-data{max-width:700px;margin-left:auto;margin-right:auto;}
+/* 一覧: 2カラムグリッド */
+#tab-list{max-width:1100px;}
+#items{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+#items .month-group{grid-column:span 2;margin-bottom:8px;}
+#items .month-group .list-item{break-inside:avoid;}
+.search-row{max-width:700px;}
+/* 集計: 月別と科目別を左右2列 */
+#tab-stat{max-width:1100px;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.summary-box{max-width:700px;margin-left:auto;margin-right:auto;}
+/* ホバー効果 */
+button:hover,.btn:hover{filter:brightness(1.05);transform:translateY(-1px);transition:all 0.15s;}
+.list-item:hover{box-shadow:0 4px 12px rgba(194,24,91,0.18);transition:box-shadow 0.2s;}
+.photo-buttons label:hover{filter:brightness(1.05);}
+/* ドラッグオーバー時のヒント */
+.drag-over{background:rgba(236,64,122,0.1)!important;border:3px dashed #c2185b!important;}
+.drop-hint{display:block;text-align:center;padding:10px;background:#fce4ec;border-radius:10px;margin-top:8px;font-size:12px;color:#880e4f;}
+}
+@media (max-width: 768px){
+.drop-hint{display:none;}
+}
 </style>
 </head>
 <body>
@@ -144,6 +175,7 @@ label{display:block;margin-top:10px;font-weight:bold;color:#880e4f;font-size:13p
 <label for="photoLib">🖼 アルバム</label>
 <input type="file" accept="image/*" multiple id="photoLib" onchange="addPhoto(this)">
 </div>
+<div class="drop-hint" id="dropHint">💡 PC: 写真ファイルをここにドラッグ＆ドロップ、または Ctrl+V で画像ペースト</div>
 <div class="photo-list" id="photoList"></div>
 
 <div class="btn-row" style="margin-top:14px;">
@@ -175,10 +207,16 @@ label{display:block;margin-top:10px;font-weight:bold;color:#880e4f;font-size:13p
 <div class="big" id="totalAmt">¥0</div>
 <div class="label" id="totalCnt">0 件</div>
 </div>
+<div class="stat-grid">
+<div>
 <h3 style="color:#c2185b;margin:14px 0 8px 0;font-size:15px;">📅 月別集計</h3>
 <div id="monthlyStat"></div>
+</div>
+<div>
 <h3 style="color:#c2185b;margin:14px 0 8px 0;font-size:15px;">📂 勘定科目別</h3>
 <div id="catStat"></div>
+</div>
+</div>
 </div>
 
 <!-- === データタブ === -->
@@ -595,11 +633,70 @@ document.body.appendChild(t);
 setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity 0.3s';setTimeout(()=>t.remove(),300);},1800);
 }
 
+// ====== ドラッグ&ドロップ ======
+function processImageFile(file){
+if(!file||!file.type.startsWith('image/'))return;
+const r=new FileReader();
+r.onload=ev=>{
+const img=new Image();
+img.onload=()=>{
+const c=document.createElement('canvas');
+const maxW=1200;
+const w=Math.min(maxW,img.width);
+const h=img.height*(w/img.width);
+c.width=w;c.height=h;
+c.getContext('2d').drawImage(img,0,0,w,h);
+const dataUrl=c.toDataURL('image/jpeg',0.72);
+photos.push(dataUrl);
+renderPhotoList();
+toast('📷 写真追加');
+};
+img.src=ev.target.result;
+};
+r.readAsDataURL(file);
+}
+
+function setupDragDrop(){
+const target=document.getElementById('tab-add');
+if(!target)return;
+['dragenter','dragover'].forEach(ev=>{
+target.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();target.classList.add('drag-over');});
+});
+['dragleave','drop'].forEach(ev=>{
+target.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();if(ev==='drop'||e.target===target)target.classList.remove('drag-over');});
+});
+target.addEventListener('drop',e=>{
+const files=Array.from(e.dataTransfer.files);
+files.forEach(processImageFile);
+});
+// クリップボードからの画像ペースト
+document.addEventListener('paste',e=>{
+// OCRテキストエリアがフォーカス中ならスキップ
+if(document.activeElement&&document.activeElement.id==='ocrText')return;
+const items=e.clipboardData&&e.clipboardData.items;
+if(!items)return;
+for(const it of items){
+if(it.type.startsWith('image/')){
+const f=it.getAsFile();
+if(f){processImageFile(f);e.preventDefault();}
+}
+}
+});
+// Ctrl+S で保存（PC用ショートカット）
+document.addEventListener('keydown',e=>{
+if((e.ctrlKey||e.metaKey)&&e.key==='s'){
+const addVisible=!document.getElementById('tab-add').classList.contains('hidden');
+if(addVisible){e.preventDefault();save();}
+}
+});
+}
+
 (async()=>{
 try{
 await initDB();
 document.getElementById('date').valueAsDate=new Date();
 await render();
+setupDragDrop();
 }catch(e){alert('初期化失敗:'+e.message+'\n\nSafariで直接開いてください');}
 })();
 </script>
